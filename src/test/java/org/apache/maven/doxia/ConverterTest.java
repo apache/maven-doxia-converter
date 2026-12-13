@@ -35,6 +35,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.apache.maven.doxia.DefaultConverter.DoxiaFormat;
 import org.apache.maven.doxia.wrapper.InputFileWrapper;
@@ -99,8 +100,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out, "Doxia.apt").exists());
-        assertTrue(new File(out, "Doxia.apt").length() != 0);
+        assertTrue(Files.exists(Paths.get(out, "Doxia.apt")));
+        assertTrue(Files.size(Paths.get(out, "Doxia.apt")) != 0);
 
         FileUtils.deleteDirectory(new File(getBasedir() + "/target/unit/"));
     }
@@ -121,10 +122,10 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out, "test.md").exists());
-        assertTrue(new File(out, "test.md").length() != 0);
-        assertTrue(new File(out, "child/test.md").exists());
-        assertTrue(new File(out, "child/test.md").length() != 0);
+        assertTrue(Files.exists(Paths.get(out, "test.md")));
+        assertTrue(Files.size(Paths.get(out, "test.md")) != 0);
+        assertTrue(Files.exists(Paths.get(out, "child/test.md")));
+        assertTrue(Files.size(Paths.get(out, "child/test.md")) != 0);
 
         FileUtils.deleteDirectory(new File(getBasedir() + "/target/unit/"));
     }
@@ -145,8 +146,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out).exists());
-        assertTrue(new File(out).length() != 0);
+        assertTrue(Files.exists(Paths.get(out)));
+        assertTrue(Files.size(Paths.get(out)) != 0);
 
         FileUtils.deleteDirectory(new File(getBasedir() + "/target/unit/"));
     }
@@ -167,8 +168,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out).exists());
-        assertTrue(new File(out).length() != 0);
+        assertTrue(Files.exists(Paths.get(out)));
+        assertTrue(Files.size(Paths.get(out)) != 0);
 
         in = getBasedir() + "/target/unit/file/apt/test.apt.xhtml";
         out = getBasedir() + "/target/unit/file/apt/test.apt";
@@ -178,8 +179,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out).exists());
-        assertTrue(new File(out).length() != 0);
+        assertTrue(Files.exists(Paths.get(out)));
+        assertTrue(Files.size(Paths.get(out)) != 0);
     }
 
     /**
@@ -198,8 +199,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out).exists());
-        assertTrue(new File(out).length() != 0);
+        assertTrue(Files.exists(Paths.get(out)));
+        assertTrue(Files.size(Paths.get(out)) != 0);
 
         // opposite conversion not supported
     }
@@ -220,8 +221,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out).exists());
-        assertTrue(new File(out).length() != 0);
+        assertTrue(Files.exists(Paths.get(out)));
+        assertTrue(Files.size(Paths.get(out)) != 0);
 
         in = getBasedir() + "/target/unit/file/xdoc/test.xdoc.xhtml";
         out = getBasedir() + "/target/unit/file/xdoc/test.xdoc";
@@ -231,8 +232,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out).exists());
-        assertTrue(new File(out).length() != 0);
+        assertTrue(Files.exists(Paths.get(out)));
+        assertTrue(Files.size(Paths.get(out)) != 0);
     }
 
     /**
@@ -251,8 +252,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out).exists());
-        assertTrue(new File(out).length() != 0);
+        assertTrue(Files.exists(Paths.get(out)));
+        assertTrue(Files.size(Paths.get(out)) != 0);
 
         in = getBasedir() + "/target/unit/file/xhtml/test.xhtml.xhtml";
         out = getBasedir() + "/target/unit/file/xhtml/test.xhtml";
@@ -262,8 +263,8 @@ class ConverterTest extends InjectedTest {
 
         converter.setFormatOutput(formatOutput);
         converter.convert(input, output);
-        assertTrue(new File(out).exists());
-        assertTrue(new File(out).length() != 0);
+        assertTrue(Files.exists(Paths.get(out)));
+        assertTrue(Files.size(Paths.get(out)) != 0);
     }
 
     /**
@@ -277,16 +278,15 @@ class ConverterTest extends InjectedTest {
         String in = getBasedir() + "/src/test/resources/unit/apt/test.apt";
         String out = getBasedir() + "/target/unit/writer/apt/test.apt.xhtml";
 
-        File inFile = new File(in);
-        File outFile = new File(out);
-        outFile.getParentFile().mkdirs();
+        Path inFile = Paths.get(in);
+        Path outFile = Paths.get(out);
+        Files.createDirectories(outFile.getParent());
 
-        try (OutputStream fo = Files.newOutputStream(outFile.toPath())) {
+        try (OutputStream fo = Files.newOutputStream(outFile)) {
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
             InputReaderWrapper input = InputReaderWrapper.valueOf(
-                    new InputStreamReader(Files.newInputStream(inFile.toPath()), Charset.defaultCharset()),
-                    DoxiaFormat.APT);
+                    new InputStreamReader(Files.newInputStream(inFile), Charset.defaultCharset()), DoxiaFormat.APT);
             OutputStreamWrapper output = OutputStreamWrapper.valueOf(outputStream, DoxiaFormat.XHTML, "UTF-8");
 
             converter.setFormatOutput(formatOutput);
@@ -295,8 +295,8 @@ class ConverterTest extends InjectedTest {
             IOUtil.copy(outputStream.toByteArray(), fo);
         }
 
-        assertTrue(outFile.exists());
-        assertTrue(outFile.length() != 0);
+        assertTrue(Files.exists(outFile));
+        assertTrue(Files.size(outFile) != 0);
     }
 
     /**
@@ -454,8 +454,8 @@ class ConverterTest extends InjectedTest {
 
     @Test
     void testAptToMarkdownWithMacro() throws Exception {
-        Path in = new File(getBasedir() + "/src/test/resources/unit/apt/macro.apt").toPath();
-        Path expectedOut = new File(getBasedir() + "//src/test/resources/unit/markdown/macro.md").toPath();
+        Path in = Paths.get(getBasedir() + "/src/test/resources/unit/apt/macro.apt");
+        Path expectedOut = Paths.get(getBasedir() + "//src/test/resources/unit/markdown/macro.md");
 
         try (ByteArrayOutputStream output = new ByteArrayOutputStream();
                 Reader reader = Files.newBufferedReader(in, StandardCharsets.UTF_8)) {
@@ -498,46 +498,47 @@ class ConverterTest extends InjectedTest {
      * Markdown is converted next to its source, picking the parser by its extension.
      */
     @Test
-    void sharedSourceDirectoryInPlace(@TempDir File tempDir) throws Exception {
-        File dir = new File(tempDir, "source");
+    void sharedSourceDirectoryInPlace(@TempDir Path tempDir) throws Exception {
+        Path dir = tempDir.resolve("source");
         String markdown = "# Index\n\nAlready Markdown.\n";
-        write(new File(dir, "index.md"), markdown);
-        write(new File(dir, "guide/usage.apt"), "Usage\n\n* APT\n\n  Text.\n");
+        write(dir.resolve("index.md"), markdown);
+        write(dir.resolve("guide/usage.apt"), "Usage\n\n* APT\n\n  Text.\n");
         write(
-                new File(dir, "about.xml"),
+                dir.resolve("about.xml"),
                 "<document><body><section name=\"About\"><p>XDoc</p></section></body></document>");
         write(
-                new File(dir, "faq.fml"),
+                dir.resolve("faq.fml"),
                 "<faqs title=\"FAQ\"><part id=\"p\"><faq id=\"q\"><question>Q?</question>"
                         + "<answer><p>A.</p></answer></faq></part></faqs>");
-        write(new File(dir, "notes.apt.vm"), "Notes\n\n* Version\n\n  ${project.version}\n");
-        write(new File(dir, "site.xml"), "<site><body/></site>");
+        write(dir.resolve("notes.apt.vm"), "Notes\n\n* Version\n\n  ${project.version}\n");
+        write(dir.resolve("site.xml"), "<site><body/></site>");
 
         converter.convert(
-                InputFileWrapper.valueOf(dir.getPath(), null),
-                OutputFileWrapper.valueOf(dir.getPath(), DoxiaFormat.MARKDOWN, StandardCharsets.UTF_8.name()));
+                InputFileWrapper.valueOf(dir.toString(), null),
+                OutputFileWrapper.valueOf(dir.toString(), DoxiaFormat.MARKDOWN, StandardCharsets.UTF_8.name()));
 
-        assertTrue(new File(dir, "guide/usage.md").isFile());
-        assertTrue(readFile(new File(dir, "about.md")).contains("XDoc"));
-        assertTrue(readFile(new File(dir, "faq.md")).contains("Q?"));
-        assertTrue(readFile(new File(dir, "notes.md.vm")).contains("${project.version}"));
-        assertEquals(markdown, readFile(new File(dir, "index.md")));
-        assertFalse(new File(dir, "site.md").exists());
+        assertTrue(Files.isRegularFile(dir.resolve("guide/usage.md")));
+        assertTrue(readFile(dir.resolve("about.md")).contains("XDoc"));
+        assertTrue(readFile(dir.resolve("faq.md")).contains("Q?"));
+        assertTrue(readFile(dir.resolve("notes.md.vm")).contains("${project.version}"));
+        assertEquals(markdown, readFile(dir.resolve("index.md")));
+        assertFalse(Files.exists(dir.resolve("site.md")));
     }
 
     @Test
-    void sharedSourceDirectoryRejectsTwoSourcesForOneOutput(@TempDir File tempDir) throws Exception {
-        File dir = new File(tempDir, "source");
-        write(new File(dir, "usage.apt"), "Usage\n\n* APT\n\n  Text.\n");
-        write(new File(dir, "usage.xml"), "<document><body><section name=\"Usage\"/></body></document>");
+    void sharedSourceDirectoryRejectsTwoSourcesForOneOutput(@TempDir Path tempDir) throws Exception {
+        Path dir = tempDir.resolve("source");
+        write(dir.resolve("usage.apt"), "Usage\n\n* APT\n\n  Text.\n");
+        write(dir.resolve("usage.xml"), "<document><body><section name=\"Usage\"/></body></document>");
 
         ConverterException e = assertThrows(
                 ConverterException.class,
                 () -> converter.convert(
-                        InputFileWrapper.valueOf(dir.getPath(), null),
-                        OutputFileWrapper.valueOf(dir.getPath(), DoxiaFormat.MARKDOWN, StandardCharsets.UTF_8.name())));
+                        InputFileWrapper.valueOf(dir.toString(), null),
+                        OutputFileWrapper.valueOf(
+                                dir.toString(), DoxiaFormat.MARKDOWN, StandardCharsets.UTF_8.name())));
         assertTrue(e.getMessage().contains("usage.md"), e.getMessage());
-        assertFalse(new File(dir, "usage.md").exists());
+        assertFalse(Files.exists(dir.resolve("usage.md")));
     }
 
     /**
@@ -545,27 +546,28 @@ class ConverterTest extends InjectedTest {
      * to the same file.
      */
     @Test
-    void sharedSourceDirectoryKeepsExistingTargetFormatDocument(@TempDir File tempDir) throws Exception {
-        File dir = new File(tempDir, "source");
+    void sharedSourceDirectoryKeepsExistingTargetFormatDocument(@TempDir Path tempDir) throws Exception {
+        Path dir = tempDir.resolve("source");
         String handWritten = "# Usage\n\nHand-written.\n";
-        write(new File(dir, "usage.md"), handWritten);
-        write(new File(dir, "usage.apt"), "Usage\n\n* APT\n\n  Text.\n");
+        write(dir.resolve("usage.md"), handWritten);
+        write(dir.resolve("usage.apt"), "Usage\n\n* APT\n\n  Text.\n");
 
         ConverterException e = assertThrows(
                 ConverterException.class,
                 () -> converter.convert(
-                        InputFileWrapper.valueOf(dir.getPath(), null),
-                        OutputFileWrapper.valueOf(dir.getPath(), DoxiaFormat.MARKDOWN, StandardCharsets.UTF_8.name())));
+                        InputFileWrapper.valueOf(dir.toString(), null),
+                        OutputFileWrapper.valueOf(
+                                dir.toString(), DoxiaFormat.MARKDOWN, StandardCharsets.UTF_8.name())));
         assertTrue(e.getMessage().contains("usage.md"), e.getMessage());
-        assertEquals(handWritten, readFile(new File(dir, "usage.md")));
+        assertEquals(handWritten, readFile(dir.resolve("usage.md")));
     }
 
-    private static void write(File file, String content) throws IOException {
-        file.getParentFile().mkdirs();
-        Files.write(file.toPath(), content.getBytes(StandardCharsets.UTF_8));
+    private static void write(Path file, String content) throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.write(file, content.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static String readFile(File file) throws IOException {
-        return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+    private static String readFile(Path file) throws IOException {
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
     }
 }
