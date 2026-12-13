@@ -23,14 +23,15 @@ import javax.inject.Inject;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.io.Writer;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -280,10 +281,12 @@ class ConverterTest extends InjectedTest {
         File outFile = new File(out);
         outFile.getParentFile().mkdirs();
 
-        try (OutputStream fo = new FileOutputStream(outFile)) {
+        try (OutputStream fo = Files.newOutputStream(outFile.toPath())) {
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
-            InputReaderWrapper input = InputReaderWrapper.valueOf(new FileReader(inFile), DoxiaFormat.APT);
+            InputReaderWrapper input = InputReaderWrapper.valueOf(
+                    new InputStreamReader(Files.newInputStream(inFile.toPath()), Charset.defaultCharset()),
+                    DoxiaFormat.APT);
             OutputStreamWrapper output = OutputStreamWrapper.valueOf(outputStream, DoxiaFormat.XHTML, "UTF-8");
 
             converter.setFormatOutput(formatOutput);
@@ -311,7 +314,7 @@ class ConverterTest extends InjectedTest {
         File outFile = new File(out);
         outFile.getParentFile().mkdirs();
 
-        try (FileWriter fw = new FileWriter(outFile)) {
+        try (Writer fw = new OutputStreamWriter(Files.newOutputStream(outFile.toPath()), Charset.defaultCharset())) {
             StringWriter writer = new StringWriter();
 
             InputFileWrapper input =
@@ -334,7 +337,7 @@ class ConverterTest extends InjectedTest {
         outFile = new File(out);
         outFile.getParentFile().mkdirs();
 
-        try (FileWriter fw = new FileWriter(outFile)) {
+        try (Writer fw = new OutputStreamWriter(Files.newOutputStream(outFile.toPath()), Charset.defaultCharset())) {
             StringWriter writer = new StringWriter();
 
             InputFileWrapper input =
@@ -357,7 +360,7 @@ class ConverterTest extends InjectedTest {
         outFile = new File(out);
         outFile.getParentFile().mkdirs();
 
-        try (FileWriter fw = new FileWriter(outFile)) {
+        try (Writer fw = new OutputStreamWriter(Files.newOutputStream(outFile.toPath()), Charset.defaultCharset())) {
             InputFileWrapper input =
                     InputFileWrapper.valueOf(inFile.getAbsolutePath(), DoxiaFormat.autoDetectFormat(inFile));
             OutputFileWrapper output = OutputFileWrapper.valueOf(outFile.getAbsolutePath(), DoxiaFormat.XHTML);
@@ -377,7 +380,7 @@ class ConverterTest extends InjectedTest {
         outFile = new File(out);
         outFile.getParentFile().mkdirs();
 
-        try (FileWriter fw = new FileWriter(outFile)) {
+        try (Writer fw = new OutputStreamWriter(Files.newOutputStream(outFile.toPath()), Charset.defaultCharset())) {
             StringWriter writer = new StringWriter();
 
             InputFileWrapper input =

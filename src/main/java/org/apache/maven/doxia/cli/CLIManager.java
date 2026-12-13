@@ -30,8 +30,6 @@ import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 import org.apache.maven.doxia.DefaultConverter;
 
-import static org.apache.commons.lang3.StringUtils.join;
-
 /**
  * Manager for Doxia converter CLI options.
  *
@@ -187,6 +185,6 @@ class CLIManager {
     }
 
     private static String getSupportedEncoding() {
-        return EOL + "Supported Encoding:" + EOL + " " + join(CharsetDetector.getAllDetectableCharsets(), ", ");
+        return EOL + "Supported Encoding:" + EOL + " " + String.join(", ", CharsetDetector.getAllDetectableCharsets());
     }
 }

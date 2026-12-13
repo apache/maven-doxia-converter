@@ -18,8 +18,6 @@
  */
 package org.apache.maven.doxia;
 
-import org.apache.commons.lang3.StringUtils;
-
 /**
  * Wrap an exception that occurs if a format is not supported.
  *
@@ -37,8 +35,7 @@ public class UnsupportedFormatException extends Exception {
      * @param supportedFormat the supported formats, not null
      */
     public UnsupportedFormatException(String format, String[] supportedFormat) {
-        super("Unsupported format '" + format + "'. The allowed format are: "
-                + StringUtils.join(supportedFormat, ", "));
+        super("Unsupported format '" + format + "'. The allowed format are: " + String.join(", ", supportedFormat));
     }
 
     /**
@@ -54,8 +51,7 @@ public class UnsupportedFormatException extends Exception {
      */
     public UnsupportedFormatException(String format, String[] supportedFormat, Throwable cause) {
         super(
-                "Unsupported format '" + format + "'. The allowed format are: "
-                        + StringUtils.join(supportedFormat, ", "),
+                "Unsupported format '" + format + "'. The allowed format are: " + String.join(", ", supportedFormat),
                 cause);
     }
 }

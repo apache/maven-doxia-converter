@@ -24,7 +24,6 @@ import java.nio.charset.Charset;
 import java.util.Objects;
 
 import com.ibm.icu.text.CharsetDetector;
-import org.apache.commons.lang3.StringUtils;
 
 /**
  * Abstract File wrapper for Doxia converter.
@@ -61,7 +60,7 @@ abstract class AbstractFileWrapper {
                 && !Charset.isSupported(encoding)) {
             throw new UnsupportedEncodingException("The encoding '" + encoding
                     + "' is not a valid one. The supported charsets are: "
-                    + StringUtils.join(CharsetDetector.getAllDetectableCharsets(), ", "));
+                    + String.join(", ", CharsetDetector.getAllDetectableCharsets()));
         }
         this.encoding = encoding != null && !encoding.isEmpty() ? encoding : AUTO_ENCODING;
     }
