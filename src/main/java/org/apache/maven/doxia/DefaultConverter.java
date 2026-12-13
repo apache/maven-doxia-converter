@@ -24,8 +24,6 @@ import javax.inject.Named;
 import java.io.BufferedInputStream;
 import java.io.CharArrayWriter;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -34,7 +32,9 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.Writer;
 import java.nio.charset.Charset;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -56,7 +56,6 @@ import com.ibm.icu.text.CharsetMatch;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.XmlStreamReader;
 import org.apache.commons.io.output.XmlStreamWriter;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.doxia.macro.MacroExecutionException;
 import org.apache.maven.doxia.macro.MacroExecutor;
 import org.apache.maven.doxia.macro.MacroRequest;
@@ -385,7 +384,7 @@ public class DefaultConverter implements Converter {
                 files = FileUtils.getFiles(
                         input.getFile(),
                         getFileNamePatterns(input.getFormat().getExtensions(), !input.isExcludeVelocityTemplates()),
-                        StringUtils.join(FileUtils.getDefaultExcludes(), ", "));
+                        String.join(", ", FileUtils.getDefaultExcludes()));
             } catch (IOException e) {
                 throw new ConverterException("IOException: " + e.getMessage(), e);
             } catch (IllegalStateException e) {
@@ -443,7 +442,7 @@ public class DefaultConverter implements Converter {
                     input.getFile(),
                     getFileNamePatterns(
                             new ArrayList<>(SOURCE_EXTENSIONS.keySet()), !input.isExcludeVelocityTemplates()),
-                    StringUtils.join(FileUtils.getDefaultExcludes(), ", "));
+                    String.join(", ", FileUtils.getDefaultExcludes()));
         } catch (IOException e) {
             throw new ConverterException("IOException: " + e.getMessage(), e);
         }
@@ -739,8 +738,12 @@ public class DefaultConverter implements Converter {
 
         Sink sink;
         try {
-            OutputStream out = new FileOutputStream(outputFile);
+            OutputStream out = Files.newOutputStream(outputFile.toPath());
             sink = sinkFactory.createSink(out, outputEncoding);
+        } catch (NoSuchFileException e) {
+            throw new ConverterException("IOException: No such file: " + e.getFile(), e);
+        } catch (AccessDeniedException e) {
+            throw new ConverterException("IOException: Access denied: " + e.getFile(), e);
         } catch (IOException e) {
             throw new ConverterException("IOException: " + e.getMessage(), e);
         }
@@ -855,7 +858,7 @@ public class DefaultConverter implements Converter {
                 }
             }
 
-            try (InputStream is = new BufferedInputStream(new FileInputStream(f))) {
+            try (InputStream is = new BufferedInputStream(Files.newInputStream(f.toPath()))) {
                 CharsetDetector detector = new CharsetDetector();
                 detector.setText(is);
                 CharsetMatch match = detector.detect();
